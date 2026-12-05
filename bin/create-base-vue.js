@@ -281,6 +281,8 @@ function customizeProject({ targetDir, projectName, projectType, pageSize }) {
 
   if (projectType === 'pc') {
     applyPcMode(targetDir, pageSize)
+  } else {
+    removePcDocumentation(targetDir)
   }
 
   s.stop('项目配置修改完成')
@@ -289,6 +291,22 @@ function customizeProject({ targetDir, projectName, projectType, pageSize }) {
 function cleanupTemplateFiles(targetDir) {
   rmSync(resolve(targetDir, 'renovate.json'), { force: true })
   rmSync(resolve(targetDir, '.github', 'workflows'), { recursive: true, force: true })
+}
+
+function removePcDocumentation(targetDir) {
+  const readmePath = resolve(targetDir, 'README.md')
+  if (existsSync(readmePath)) {
+    const source = readFileSync(readmePath, 'utf8')
+    const pcSection = /^## PC 互动项目[ \t]*\r?\n[\s\S]*?(?=^##[ \t]|(?![\s\S]))/m
+    writeFileIfChanged(readmePath, source, source.replace(pcSection, ''))
+  }
+
+  const agentsPath = resolve(targetDir, 'AGENTS.md')
+  if (existsSync(agentsPath)) {
+    const source = readFileSync(agentsPath, 'utf8')
+    const pcLink = /(\r?\n)\r?\n- [^\r\n]*\(README\.md#pc-互动项目\)(?:\r?\n|$)/m
+    writeFileIfChanged(agentsPath, source, source.replace(pcLink, '$1'))
+  }
 }
 
 function updatePackageName(targetDir, projectName) {

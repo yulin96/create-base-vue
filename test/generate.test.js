@@ -44,7 +44,7 @@ function generate(type, options = []) {
   assert.match(read('.env'), new RegExp('^VITE_APP_TITLE=' + name + '$', 'm'))
   assert.match(read('.env'), new RegExp('^VITE_APP_LOCALSTORAGE_NAME=' + name + '$', 'm'))
 
-  for (const file of ['AGENTS.md', 'DESIGN.md', '.codex/rules/project.rules', 'tests/viewport.test.mjs']) {
+  for (const file of ['DESIGN.md', '.codex/rules/project.rules', 'tests/viewport.test.mjs']) {
     assert.equal(read(file), readFileSync(join(snapshot, file), 'utf8'), file)
   }
   for (const path of ['.git', '.github/workflows', 'renovate.json', 'AGENTS-PC.md', 'HANDOFF.MD']) {
@@ -63,6 +63,16 @@ const pixelSize = 'calc(--value(integer) * 1px)'
 
 test('generates a mobile project with the template rem setup', () => {
   const read = generate('mobile')
+  const readme = read('README.md')
+  const agents = read('AGENTS.md')
+  assert.doesNotMatch(readme, /^## PC 互动项目$/m)
+  assert.match(readme, /^## 接入参考$/m)
+  assert.doesNotMatch(agents, /README\.md#pc-互动项目/)
+  const generalInstructions = readFileSync(join(snapshot, 'AGENTS.md'), 'utf8')
+    .split(/\r?\n/)
+    .filter((line) => !line.includes('README.md#pc-互动项目'))
+    .join('\n').trimEnd()
+  assert.equal(agents.replaceAll('\r\n', '\n').trimEnd(), generalInstructions)
   assert.match(read('src/main.ts'), setRemImport)
   assert.match(read('vite.config.ts'), pxtoremCall)
   assert.match(read('src/assets/styles/main.css'), mobileRemCss)
@@ -73,6 +83,8 @@ test('generates a mobile project with the template rem setup', () => {
 
 test('generates a PC project that scales to the requested canvas', () => {
   const read = generate('pc', ['--width', '1600', '--height', '900'])
+  assert.equal(read('README.md'), readFileSync(join(snapshot, 'README.md'), 'utf8'))
+  assert.equal(read('AGENTS.md'), readFileSync(join(snapshot, 'AGENTS.md'), 'utf8'))
   assert.doesNotMatch(read('src/main.ts'), setRemImport)
   assert.doesNotMatch(read('vite.config.ts'), pxtoremCall)
   assert.doesNotMatch(read('src/assets/styles/main.css'), mobileRemCss)

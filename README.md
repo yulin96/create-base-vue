@@ -21,7 +21,7 @@ pnpm dev
 
 模板源码为 `yulin96/base_vite_vue3`，本地通常是同级 `base-vue3` 目录。转换入口是 `bin/create-base-vue.js` 中的 `customizeProject`，PC 转换集中在 `applyPcMode`。
 
-修改模板路径、环境变量、移动端初始化、pxtorem 或 Tailwind 尺寸规则时，核对 [基础库的脚手架同步维护清单](https://github.com/yulin96/base_vite_vue3#脚手架同步维护) 和对应转换。新增转换规则时同步更新清单。
+修改模板路径、环境变量、移动端初始化、pxtorem、Tailwind 尺寸规则或 PC 互动项目的文档入口时，核对 [基础库的脚手架同步维护清单](https://github.com/yulin96/base_vite_vue3#脚手架同步维护) 和对应转换。新增转换规则时同步更新清单。
 
 正常生成使用 GitHub 模板。修改脚手架后用本地测试验证两种模式；发布 npm 新版本后，`npx` 用户即可使用更新后的生成逻辑。
 
@@ -141,7 +141,7 @@ npx create-base-vue -- --name dz2606 --type mobile --yes
 6. PC 项目继续询问设计稿宽高。
 7. 从 GitHub 拉取 `yulin96/base_vite_vue3`。
 8. 删除模板里的 `renovate.json` 和 `.github/workflows` 工作流。
-9. 修改项目名与环境变量。PC 模式写入设计稿尺寸并切换尺寸适配配置。两种模式都继承模板的 `AGENTS.md`、`DESIGN.md` 和项目检查。
+9. 修改项目名与环境变量。PC 模式写入设计稿尺寸、切换适配配置并保留 PC 互动说明。移动端保留通用 README 和项目指令。两种模式都继承 `DESIGN.md` 和项目检查。
 10. 如果选择上传，创建 Gitea 仓库。
 11. 如果选择上传，初始化 Git，设置 remote，提交并推送。
 12. 显示安装依赖、启动开发的命令，并在交互式终端中自动进入新项目目录的子 Shell；非交互运行时显示 `cd` 命令。
