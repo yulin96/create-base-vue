@@ -18,6 +18,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Checkout Vue template
+        uses: actions/checkout@v4
+        with:
+          repository: yulin96/base_vite_vue3
+          ref: main
+          path: .template/base-vue3
+          persist-credentials: false
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
@@ -33,8 +41,11 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Check package
+        env:
+          BASE_VUE_TEMPLATE_DIR: ${{ github.workspace }}/.template/base-vue3
         run: |
           pnpm lint
+          pnpm test
           npm pack --dry-run
 
       - name: Update npm

@@ -16,7 +16,8 @@
   ],
   "scripts": {
     "dev": "node bin/create-base-vue.js",
-    "lint": "node --check bin/create-base-vue.js"
+    "lint": "node --check bin/create-base-vue.js",
+    "test": "node --test test/generate.test.js"
   },
   "dependencies": {
     "@clack/prompts": "^1.6.0"

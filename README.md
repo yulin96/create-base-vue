@@ -21,9 +21,9 @@ pnpm dev
 
 模板源码为 `yulin96/base_vite_vue3`，本地通常是同级 `base-vue3` 目录。转换入口是 `bin/create-base-vue.js` 中的 `customizeProject`，PC 转换集中在 `applyPcMode`。
 
-修改模板路径、环境变量、移动端初始化、pxtorem、Tailwind 尺寸规则或规范文件时，必须核对 [基础库的脚手架同步维护清单](https://github.com/yulin96/base_vite_vue3#脚手架同步维护)，同步调整相关转换逻辑。新增转换规则时也更新该清单。
+修改模板路径、环境变量、移动端初始化、pxtorem 或 Tailwind 尺寸规则时，核对 [基础库的脚手架同步维护清单](https://github.com/yulin96/base_vite_vue3#脚手架同步维护) 和对应转换。新增转换规则时同步更新清单。
 
-生成使用 GitHub 模板，不使用本地 `base-vue3` 的未推送改动。修改脚手架后先进行最小验证；需要让 `npx` 用户使用新逻辑时，还需发布 npm 新版本。
+正常生成使用 GitHub 模板。修改脚手架后用本地测试验证两种模式；发布 npm 新版本后，`npx` 用户即可使用更新后的生成逻辑。
 
 ## 发布
 
@@ -64,7 +64,7 @@ GitHub 侧已经添加发布工作流：
 这个 workflow 会：
 
 1. 安装依赖。
-2. 执行 `pnpm lint`。
+2. 执行 `pnpm lint` 和 `pnpm test`，用检出的模板验证移动端和 PC 生成结果。
 3. 执行 `npm pack --dry-run`。
 4. 使用 OIDC 发布到 npm。
 
@@ -79,6 +79,8 @@ git push --tags
 推送 `v*` tag 后，GitHub Actions 会自动发布。也可以在 GitHub Actions 页面手动运行 `Publish`。
 
 ## 本地测试
+
+`pnpm test` 使用同级 `../base-vue3` 的最新本地提交生成两种项目，验证包名、环境变量和适配配置。模板在其他位置时，通过 `BASE_VUE_TEMPLATE_DIR` 指定本地 Git 仓库路径。测试使用临时目录和 `--local --yes`。
 
 不要用 `pnpm dlx .\create-base-vue` 测本地目录包；`dlx` 会在临时目录里解析依赖，容易找不到相对路径。
 
@@ -138,8 +140,8 @@ npx create-base-vue -- --name dz2606 --type mobile --yes
 5. 选择项目类型：移动端 H5 / PC 固定比例大屏。
 6. PC 项目继续询问设计稿宽高。
 7. 从 GitHub 拉取 `yulin96/base_vite_vue3`。
-8. 删除模板里的 `HANDOFF.MD`、`renovate.json` 和 `.github/workflows` 工作流。
-9. 修改项目名、环境变量和 PC / 移动端配置。PC 项目会注释 `src/main.ts` 里的移动端 rem 初始化，移动端项目会删除 `AGENTS-PC.md`。
+8. 删除模板里的 `renovate.json` 和 `.github/workflows` 工作流。
+9. 修改项目名与环境变量。PC 模式写入设计稿尺寸并切换尺寸适配配置。两种模式都继承模板的 `AGENTS.md`、`DESIGN.md` 和项目检查。
 10. 如果选择上传，创建 Gitea 仓库。
 11. 如果选择上传，初始化 Git，设置 remote，提交并推送。
 12. 显示安装依赖、启动开发的命令，并在交互式终端中自动进入新项目目录的子 Shell；非交互运行时显示 `cd` 命令。

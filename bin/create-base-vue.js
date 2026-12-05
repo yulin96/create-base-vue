@@ -281,15 +281,12 @@ function customizeProject({ targetDir, projectName, projectType, pageSize }) {
 
   if (projectType === 'pc') {
     applyPcMode(targetDir, pageSize)
-  } else {
-    rmSync(resolve(targetDir, 'AGENTS-PC.md'), { force: true })
   }
 
   s.stop('项目配置修改完成')
 }
 
 function cleanupTemplateFiles(targetDir) {
-  rmSync(resolve(targetDir, 'HANDOFF.MD'), { force: true })
   rmSync(resolve(targetDir, 'renovate.json'), { force: true })
   rmSync(resolve(targetDir, '.github', 'workflows'), { recursive: true, force: true })
 }
@@ -321,7 +318,6 @@ function applyPcMode(targetDir, pageSize) {
   updateMainCss(targetDir)
   updateTailwindCss(targetDir)
   updateThemeCss(targetDir, pageSize.width, pageSize.height)
-  replaceAgents(targetDir)
 }
 
 function commentSetRemImport(targetDir) {
@@ -389,17 +385,6 @@ function updateThemeCss(targetDir, width, height) {
   }
 
   writeFileIfChanged(filePath, source, result)
-}
-
-function replaceAgents(targetDir) {
-  const agentsPath = resolve(targetDir, 'AGENTS.md')
-  const pcAgentsPath = resolve(targetDir, 'AGENTS-PC.md')
-
-  if (!existsSync(pcAgentsPath)) return
-
-  rmSync(agentsPath, { force: true })
-  writeFileSync(agentsPath, readFileSync(pcAgentsPath))
-  rmSync(pcAgentsPath, { force: true })
 }
 
 async function createGiteaRepo({ baseUrl, owner, repo, token, isPrivate, user }) {
