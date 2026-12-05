@@ -44,7 +44,7 @@ function generate(type, options = []) {
   assert.match(read('.env'), new RegExp('^VITE_APP_TITLE=' + name + '$', 'm'))
   assert.match(read('.env'), new RegExp('^VITE_APP_LOCALSTORAGE_NAME=' + name + '$', 'm'))
 
-  for (const file of ['DESIGN.md', '.codex/rules/project.rules', 'tests/viewport.test.mjs']) {
+  for (const file of ['.codex/rules/project.rules', 'tests/viewport.test.mjs']) {
     assert.equal(read(file), readFileSync(join(snapshot, file), 'utf8'), file)
   }
   for (const path of ['.git', '.github/workflows', 'renovate.json', 'AGENTS-PC.md', 'HANDOFF.MD']) {
@@ -68,6 +68,11 @@ test('generates a mobile project with the template rem setup', () => {
   assert.doesNotMatch(readme, /^## PC 互动项目$/m)
   assert.match(readme, /^## 接入参考$/m)
   assert.doesNotMatch(agents, /README\.md#pc-互动项目/)
+  assert.match(agents, /H5 默认按 `750`/)
+  assert.match(read('DESIGN.md'), /^## 移动 H5$/m)
+  assert.equal(read('DESIGN.md'), readFileSync(join(snapshot, 'DESIGN.md'), 'utf8'))
+  assert.match(read('src/api/README.md'), /apiMenus/)
+  assert.doesNotMatch(read('src/api/README.md'), /Electron|F12/)
   const generalInstructions = readFileSync(join(snapshot, 'AGENTS.md'), 'utf8')
     .split(/\r?\n/)
     .filter((line) => !line.includes('README.md#pc-互动项目'))
@@ -84,7 +89,13 @@ test('generates a mobile project with the template rem setup', () => {
 test('generates a PC project that scales to the requested canvas', () => {
   const read = generate('pc', ['--width', '1600', '--height', '900'])
   assert.equal(read('README.md'), readFileSync(join(snapshot, 'README.md'), 'utf8'))
-  assert.equal(read('AGENTS.md'), readFileSync(join(snapshot, 'AGENTS.md'), 'utf8'))
+  assert.match(read('AGENTS.md'), /1600 × 900/)
+  assert.match(read('AGENTS.md'), /README\.md#pc-互动项目/)
+  assert.match(read('AGENTS.md'), /replaceTo/)
+  assert.doesNotMatch(read('AGENTS.md'), /750/)
+  assert.doesNotMatch(read('DESIGN.md'), /^## 移动 H5$/m)
+  assert.match(read('DESIGN.md'), /focusDom/)
+  assert.equal(read('src/api/README.md'), readFileSync(join(snapshot, 'src/api/README.md'), 'utf8'))
   assert.doesNotMatch(read('src/main.ts'), setRemImport)
   assert.doesNotMatch(read('vite.config.ts'), pxtoremCall)
   assert.doesNotMatch(read('src/assets/styles/main.css'), mobileRemCss)

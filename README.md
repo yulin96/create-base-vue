@@ -21,7 +21,7 @@ pnpm dev
 
 模板源码为 `yulin96/base_vite_vue3`，本地通常是同级 `base-vue3` 目录。转换入口是 `bin/create-base-vue.js` 中的 `customizeProject`，PC 转换集中在 `applyPcMode`。
 
-修改模板路径、环境变量、移动端初始化、pxtorem、Tailwind 尺寸规则或 PC 互动项目的文档入口时，核对 [基础库的脚手架同步维护清单](https://github.com/yulin96/base_vite_vue3#脚手架同步维护) 和对应转换。新增转换规则时同步更新清单。
+修改模板路径、环境变量、移动端初始化、pxtorem、Tailwind 尺寸规则或端别文档时，核对 [基础库的脚手架同步维护清单](https://github.com/yulin96/base_vite_vue3#脚手架同步维护) 和对应转换。PC 生成项目的根指令使用所选画布尺寸，移动项目保留 H5 设计约定。共用的路由、交互和 API 约定随两种产物保留。
 
 正常生成使用 GitHub 模板。修改脚手架后用本地测试验证两种模式；发布 npm 新版本后，`npx` 用户即可使用更新后的生成逻辑。
 

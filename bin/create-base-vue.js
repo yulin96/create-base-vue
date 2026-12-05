@@ -281,9 +281,8 @@ function customizeProject({ targetDir, projectName, projectType, pageSize }) {
 
   if (projectType === 'pc') {
     applyPcMode(targetDir, pageSize)
-  } else {
-    removePcDocumentation(targetDir)
   }
+  selectProjectDocumentation(targetDir, projectType, pageSize)
 
   s.stop('项目配置修改完成')
 }
@@ -293,19 +292,29 @@ function cleanupTemplateFiles(targetDir) {
   rmSync(resolve(targetDir, '.github', 'workflows'), { recursive: true, force: true })
 }
 
-function removePcDocumentation(targetDir) {
-  const readmePath = resolve(targetDir, 'README.md')
-  if (existsSync(readmePath)) {
-    const source = readFileSync(readmePath, 'utf8')
-    const pcSection = /^## PC 互动项目[ \t]*\r?\n[\s\S]*?(?=^##[ \t]|(?![\s\S]))/m
-    writeFileIfChanged(readmePath, source, source.replace(pcSection, ''))
-  }
+function removeDocumentationSection(targetDir, file, heading) {
+  const path = resolve(targetDir, file)
+  if (!existsSync(path)) return
+  const source = readFileSync(path, 'utf8')
+  const section = new RegExp('^## ' + heading + '[ \\t]*\\r?\\n[\\s\\S]*?(?=^##[ \\t]|(?![\\s\\S]))', 'm')
+  if (!section.test(source)) return
+  writeFileIfChanged(path, source, source.replace(section, '').replace(/(\r?\n)(?:\r?\n)+$/, '$1'))
+}
 
+function selectProjectDocumentation(targetDir, projectType, pageSize) {
+  if (projectType === 'pc') {
+    removeDocumentationSection(targetDir, 'DESIGN.md', '移动 H5')
+  } else {
+    removeDocumentationSection(targetDir, 'README.md', 'PC 互动项目')
+    removeDocumentationSection(targetDir, 'src/api/README.md', 'Electron F8 与 F12')
+  }
   const agentsPath = resolve(targetDir, 'AGENTS.md')
   if (existsSync(agentsPath)) {
     const source = readFileSync(agentsPath, 'utf8')
-    const pcLink = /(\r?\n)\r?\n- [^\r\n]*\(README\.md#pc-互动项目\)(?:\r?\n|$)/m
-    writeFileIfChanged(agentsPath, source, source.replace(pcLink, '$1'))
+    const result = projectType === 'pc'
+      ? source.replace(/^- H5 默认按 [^\r\n]*宽设计稿开发。$/m, `- PC 画布按 ${pageSize.width} × ${pageSize.height} 设计稿开发。`)
+      : source.replace(/(\r?\n)(?:\r?\n)?- [^\r\n]*\(README\.md#pc-互动项目\)(?:\r?\n|$)/m, '$1')
+    writeFileIfChanged(agentsPath, source, result)
   }
 }
 
