@@ -3,7 +3,8 @@ import { spawnSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { after, test } from 'node:test'
+import { after, before, test } from 'node:test'
+import { setTimeout } from 'node:timers/promises'
 import { stripVTControlCharacters } from 'node:util'
 
 const { name, version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
@@ -28,6 +29,34 @@ const env = {
 }
 delete env.GIT_CONFIG_PARAMETERS
 
+function runNpm(args) {
+  const { stdout, stderr, status, error } = spawnSync(process.execPath, [
+    npmCli, '--registry', 'https://registry.npmjs.org', '--cache', join(cwd, 'npm-cache'), ...args,
+  ], { cwd, env, encoding: 'utf8', timeout: 120_000 })
+
+  if (error) throw error
+  return { output: stripVTControlCharacters(stdout ?? ''), stderr, status }
+}
+
+before(async () => {
+  const install = ['install', '--no-save', '--no-package-lock', '--prefer-online', packageSpec]
+  const retryDelays = archive ? [] : [5, 10, 20, 40, 80]
+  let result = runNpm(install)
+
+  for (const seconds of retryDelays) {
+    if (result.status === 0 || !result.stderr.includes('ETARGET') ||
+      !result.stderr.includes(`No matching version found for ${generator}.`)) break
+
+    console.log(`npm 暂未提供 ${generator}，${seconds} 秒后再试`)
+    await setTimeout(seconds * 1000)
+    result = runNpm(install)
+  }
+
+  if (result.output) process.stdout.write(result.output)
+  if (result.stderr) process.stderr.write(result.stderr)
+  assert.equal(result.status, 0, `npm could not install ${packageSpec}`)
+})
+
 const cases = [
   { type: 'mobile', args: [], file: 'src/main.ts', pattern: /^\s*import ['"]@\/plugins\/setup\/setRem['"]/m },
   {
@@ -39,18 +68,15 @@ const cases = [
 ]
 
 for (const { type, args, file, pattern } of cases) {
-  test(`installs ${packageSpec} and generates ${type} using the GitHub template`, () => {
+  test(`generates ${type} with ${generator} using the GitHub template`, () => {
     const projectName = `smoke-${type}`
-    const result = spawnSync(process.execPath, [
-      npmCli, 'exec', '--yes', '--registry', 'https://registry.npmjs.org', '--cache', join(cwd, 'npm-cache'),
-      '--package', packageSpec, '--', name, '--name', projectName, '--type', type, '--local', '--yes', ...args,
-    ], { cwd, env, encoding: 'utf8', timeout: 120_000 })
+    const { output, stderr, status } = runNpm([
+      'exec', '--no', '--package', generator, '--', name, '--name', projectName, '--type', type, '--local', '--yes', ...args,
+    ])
 
-    const output = stripVTControlCharacters(result.stdout ?? '')
     if (output) process.stdout.write(output)
-    if (result.stderr) process.stderr.write(result.stderr)
-    if (result.error) throw result.error
-    assert.equal(result.status, 0, 'The installed generator should run successfully')
+    if (stderr) process.stderr.write(stderr)
+    assert.equal(status, 0, 'The installed generator should run successfully')
 
     assert.equal(output.match(/创建 base-vue 项目 · (\S+)/)?.[1], generator)
     assert.match(output, /模板提交：[0-9a-f]{40}）/)
