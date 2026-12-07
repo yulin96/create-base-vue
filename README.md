@@ -25,6 +25,8 @@ pnpm dev
 
 正常生成使用 GitHub 模板。修改脚手架后用本地测试验证两种模式；发布 npm 新版本后，`npx` 用户即可使用更新后的生成逻辑。
 
+固定 npm 版本只固定生成器。每次生成都会拉取 GitHub 模板默认分支的当前提交。排查问题时，请附上终端里的 `create-base-vue@版本` 和 `模板提交`，以便定位当时使用的组合。
+
 ## 发布
 
 这个包发布到 npm 后，就可以通过 `npx create-base-vue` 使用。
@@ -32,8 +34,6 @@ pnpm dev
 当前推荐使用 npm OIDC Trusted Publishing 发布，不在 GitHub 仓库里保存 npm token。
 
 ### 首次发布
-
-`create-base-vue` 这个包名当前在 npm 上还没有查到已发布版本，可以使用。
 
 npm 的 OIDC 发布需要先在 npm 包设置里绑定 GitHub workflow。新包如果还没有 npm 页面，通常需要先手动发布第一个版本：
 
@@ -65,8 +65,9 @@ GitHub 侧已经添加发布工作流：
 
 1. 安装依赖。
 2. 执行 `pnpm lint` 和 `pnpm test`，用检出的模板验证移动端和 PC 生成结果。
-3. 执行 `npm pack --dry-run`。
-4. 使用 OIDC 发布到 npm。
+3. 用 `npm pack` 生成发布包。在临时目录用 npm 安装这个包，运行 CLI 从 GitHub 拉取模板，验证 H5 和 PC 生成结果。
+4. 使用 OIDC 将通过验证的同一份发布包上传到 npm。
+5. 从 npm 安装本次发布的确切版本，再跑一遍 H5 和 PC 安装测试。每次生成都会记录生成器版本和实际拉取的模板提交。
 
 后续发布新版本：
 
@@ -81,6 +82,8 @@ git push --tags
 ## 本地测试
 
 `pnpm test` 使用同级 `../base-vue3` 的最新本地提交生成两种项目，验证包名、环境变量和适配配置。模板在其他位置时，通过 `BASE_VUE_TEMPLATE_DIR` 指定本地 Git 仓库路径。测试使用临时目录和 `--local --yes`。
+
+`npm run test:install` 从 npm 安装当前 `package.json` 中的确切版本，并使用 GitHub 在线模板生成两种项目。测试待发布包时，先运行 `npm pack`，再把生成的 `.tgz` 路径传给 `npm run test:install -- <包路径>`。
 
 不要用 `pnpm dlx .\create-base-vue` 测本地目录包；`dlx` 会在临时目录里解析依赖，容易找不到相对路径。
 

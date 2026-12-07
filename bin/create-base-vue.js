@@ -8,6 +8,7 @@ import { parseArgs } from 'node:util'
 const TEMPLATE_REPO = 'https://github.com/yulin96/base_vite_vue3.git'
 const DEFAULT_GITEA_URL = 'https://gitea.eventnet.cn'
 const DEFAULT_GITEA_OWNER = 'yulin'
+const { name: generatorName, version: generatorVersion } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
 
 const { values } = parseArgs({
   options: {
@@ -25,7 +26,7 @@ const { values } = parseArgs({
   },
 })
 
-intro('创建 base-vue 项目')
+intro(`创建 base-vue 项目 · ${generatorName}@${generatorVersion}`)
 
 const projectName = values.name ? validateProjectName(values.name) : await askProjectName()
 const giteaBaseUrl = normalizeBaseUrl(values.gitea || process.env.GITEA_URL || DEFAULT_GITEA_URL)
@@ -266,9 +267,9 @@ function cloneTemplate(targetDir) {
   s.start('拉取 GitHub 模板')
 
   run('git', ['clone', '--depth', '1', TEMPLATE_REPO, targetDir])
+  const templateCommit = run('git', ['rev-parse', 'HEAD'], { cwd: targetDir }).trim()
+  s.stop(`模板拉取完成（模板提交：${templateCommit}）`)
   rmSync(resolve(targetDir, '.git'), { recursive: true, force: true })
-
-  s.stop('模板拉取完成')
 }
 
 function customizeProject({ targetDir, projectName, projectType, pageSize }) {

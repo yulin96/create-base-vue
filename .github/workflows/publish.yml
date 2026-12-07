@@ -46,10 +46,25 @@ jobs:
         run: |
           pnpm lint
           pnpm test
-          npm pack --dry-run
 
       - name: Update npm
         run: npm install -g npm@latest
 
+      - name: Pack candidate
+        id: pack
+        run: |
+          filename=$(npm pack --pack-destination "$RUNNER_TEMP")
+          printf 'archive=%s/%s\n' "$RUNNER_TEMP" "$filename" >> "$GITHUB_OUTPUT"
+
+      - name: Test candidate install and generation
+        env:
+          PACKAGE_ARCHIVE: ${{ steps.pack.outputs.archive }}
+        run: npm run test:install -- "$PACKAGE_ARCHIVE"
+
       - name: Publish to npm
-        run: npm publish --provenance --access public
+        env:
+          PACKAGE_ARCHIVE: ${{ steps.pack.outputs.archive }}
+        run: npm publish "$PACKAGE_ARCHIVE" --provenance --access public
+
+      - name: Test published install and generation
+        run: npm run test:install
