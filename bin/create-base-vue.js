@@ -8,7 +8,9 @@ import { parseArgs } from 'node:util'
 const TEMPLATE_REPO = 'https://github.com/yulin96/base_vite_vue3.git'
 const DEFAULT_GITEA_URL = 'https://gitea.eventnet.cn'
 const DEFAULT_GITEA_OWNER = 'yulin'
-const { name: generatorName, version: generatorVersion } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
+const { name: generatorName, version: generatorVersion } = JSON.parse(
+  readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
+)
 
 const { values } = parseArgs({
   options: {
@@ -278,7 +280,6 @@ function customizeProject({ targetDir, projectName, projectType, pageSize }) {
 
   cleanupTemplateFiles(targetDir)
   updatePackageName(targetDir, projectName)
-  updateEnv(targetDir, projectName)
 
   if (projectType === 'pc') {
     applyPcMode(targetDir, pageSize)
@@ -312,8 +313,12 @@ function selectProjectDocumentation(targetDir, projectType, pageSize) {
   const agentsPath = resolve(targetDir, 'AGENTS.md')
   if (existsSync(agentsPath)) {
     const source = readFileSync(agentsPath, 'utf8')
-    const result = projectType === 'pc'
-      ? source.replace(/^- H5 默认按 [^\r\n]*宽设计稿开发。$/m, `- PC 画布按 ${pageSize.width} × ${pageSize.height} 设计稿开发。`)
+    const result =
+      projectType === 'pc' ?
+        source.replace(
+          /^- H5 默认按 [^\r\n]*宽设计稿开发。$/m,
+          `- PC 画布按 ${pageSize.width} × ${pageSize.height} 设计稿开发。`,
+        )
       : source.replace(/(\r?\n)(?:\r?\n)?- [^\r\n]*\(README\.md#pc-互动项目\)(?:\r?\n|$)/m, '$1')
     writeFileIfChanged(agentsPath, source, result)
   }
