@@ -333,18 +333,6 @@ function updatePackageName(targetDir, projectName) {
   writeFileSync(filePath, `${JSON.stringify(pkg, null, 2)}\n`)
 }
 
-function updateEnv(targetDir, projectName) {
-  const filePath = resolve(targetDir, '.env')
-  if (!existsSync(filePath)) return
-
-  const source = readFileSync(filePath, 'utf8')
-  const result = source
-    .replace(/^VITE_APP_TITLE=.*$/m, `VITE_APP_TITLE=${projectName}`)
-    .replace(/^VITE_APP_LOCALSTORAGE_NAME=.*$/m, `VITE_APP_LOCALSTORAGE_NAME=${projectName}`)
-
-  writeFileSync(filePath, result)
-}
-
 function applyPcMode(targetDir, pageSize) {
   commentSetRemImport(targetDir)
   commentPxtorem(targetDir)

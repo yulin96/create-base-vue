@@ -41,8 +41,9 @@ function generate(type, options = []) {
   const templatePkg = JSON.parse(readFileSync(join(snapshot, 'package.json'), 'utf8'))
   assert.equal(pkg.name, name)
   assert.deepEqual(pkg.scripts, templatePkg.scripts)
-  assert.match(read('.env'), new RegExp('^VITE_APP_TITLE=' + name + '$', 'm'))
-  assert.match(read('.env'), new RegExp('^VITE_APP_LOCALSTORAGE_NAME=' + name + '$', 'm'))
+  for (const file of ['.env', '.env.development']) {
+    assert.ok(read(file) === readFileSync(join(snapshot, file), 'utf8'), `${file} should match the template`)
+  }
 
   for (const file of ['.codex/rules/project.rules', 'tests/viewport.test.mjs']) {
     assert.equal(read(file), readFileSync(join(snapshot, file), 'utf8'), file)

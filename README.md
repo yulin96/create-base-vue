@@ -122,16 +122,16 @@ GITEA_URL=https://gitea.eventnet.cn
 GITEA_OWNER=yulin
 ```
 
-也可以直接传参数：
+也可以直接传参生成本地 PC 项目。
 
 ```bash
-npx create-base-vue -- --name dzdp2606-dp --type pc --width 1920 --height 1080 --yes
+npx create-base-vue --name dzdp2606-dp --type pc --width 1920 --height 1080 --local --yes
 ```
 
-移动端：
+生成本地移动端项目。
 
 ```bash
-npx create-base-vue -- --name dz2606 --type mobile --yes
+npx create-base-vue --name dz2606 --type mobile --local --yes
 ```
 
 ## 流程
@@ -144,7 +144,7 @@ npx create-base-vue -- --name dz2606 --type mobile --yes
 6. PC 项目继续询问设计稿宽高。
 7. 从 GitHub 拉取 `yulin96/base_vite_vue3`。
 8. 删除模板里的 `renovate.json` 和 `.github/workflows` 工作流。
-9. 修改项目名与环境变量。PC 模式写入设计稿尺寸、切换适配配置并保留 PC 互动说明。移动端保留通用 README 和项目指令。两种模式都继承 `DESIGN.md` 和项目检查。
+9. 修改包名并保留模板环境变量。网站标题和缓存名称可按项目在 `.env` 中填写。PC 模式写入设计稿尺寸、切换适配配置并保留 PC 互动说明。移动端保留通用 README 和项目指令。两种模式都继承 `DESIGN.md` 和项目检查。
 10. 如果选择上传，创建 Gitea 仓库。
 11. 如果选择上传，初始化 Git，设置 remote，提交并推送。
 12. 显示安装依赖、启动开发的命令，并在交互式终端中自动进入新项目目录的子 Shell；非交互运行时显示 `cd` 命令。
@@ -161,7 +161,7 @@ npx create-base-vue -- --name dz2606 --type mobile --yes
 - `--public`：创建公开仓库，默认私有
 - `--push`：上传到 Gitea；不传时交互询问
 - `--local`：只生成本地项目，不校验 Gitea，也不上传
-- `--yes`：跳过确认
+- `--yes` 跳过最终确认。未提供 `--local` 或 `--push` 时仍会询问是否推送。
 
 ## 注意
 
